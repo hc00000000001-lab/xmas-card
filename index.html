@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <!-- 手機優先視口設定，禁止雙擊縮放，確保觸控流暢 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>輕觸點亮專屬聖誕樹 ✨</title>
+    <!-- 引入 Google Fonts 繁體中文優雅字體 (Noto Sans TC & Noto Serif TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* 全局設定：全黑背景、禁止滾動、禁止選取文字 */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            background-color: #05050a;
+            color: #ffffff;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 襯線字體用於祝福語，增加高級浪漫感 */
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 提示文字柔和呼吸光暈 */
+        @keyframes pulseGlow {
+            0%, 100% {
+                opacity: 0.75;
+                text-shadow: 0 0 8px rgba(255, 223, 128, 0.4), 0 0 16px rgba(255, 223, 128, 0.2);
+            }
+            50% {
+                opacity: 1;
+                text-shadow: 0 0 12px rgba(255, 223, 128, 0.8), 0 0 24px rgba(255, 223, 128, 0.5);
+            }
+        }
+
+        .animate-pulse-glow {
+            animation: pulseGlow 2.8s infinite ease-in-out;
+        }
+
+        /* 聖誕樹燈飾點亮動畫 */
+        @keyframes ornamentPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.4);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes ornamentTwinkle {
+            0%, 100% {
+                opacity: 0.85;
+                filter: brightness(1);
+            }
+            50% {
+                opacity: 1;
+                filter: brightness(1.45);
+            }
+        }
+
+        .ornament-lit {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: ornamentPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                       ornamentTwinkle 2.2s infinite ease-in-out 0.5s;
+        }
+
+        /* 樹頂大星星點亮旋轉光暈 */
+        @keyframes starGrandReveal {
+            0% {
+                transform: scale(0.8) rotate(0deg);
+                filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.2));
+            }
+            50% {
+                transform: scale(1.35) rotate(15deg);
+                filter: drop-shadow(0 0 25px rgba(255, 223, 80, 1)) drop-shadow(0 0 45px rgba(255, 180, 0, 0.9));
+            }
+            100% {
+                transform: scale(1.15) rotate(0deg);
+                filter: drop-shadow(0 0 18px rgba(255, 223, 80, 0.95)) drop-shadow(0 0 35px rgba(255, 190, 40, 0.7));
+            }
+        }
+
+        .star-lit {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: starGrandReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 飄浮短句動態效果 */
+        @keyframes floatMessage {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.95);
+            }
+            15% {
+                opacity: 1;
+                transform: translateY(0px) scale(1);
+            }
+            85% {
+                opacity: 1;
+                transform: translateY(-6px) scale(1);
+            }
+            100% {
+                opacity: 0.92;
+                transform: translateY(-8px) scale(1);
+            }
+        }
+
+        .message-appear {
+            animation: floatMessage 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 毛玻璃最終祝福卡片 */
+        .glass-card {
+            background: rgba(18, 20, 32, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 230, 160, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 0 20px rgba(255, 220, 130, 0.08);
+        }
+
+        /* 自訂捲軸（用於編輯視窗） */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between select-none">
+
+    <!-- 全屏煙花與星塵粒子畫布 -->
+    <canvas id="fxCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+    <!-- 頂部控制列（極簡低調：左側編輯按鈕，右側靜音開關） -->
+    <header class="w-full flex items-center justify-between px-5 pt-4 pb-2 z-30">
+        <!-- 低調自訂編輯按鈕 -->
+        <button id="editBtn" aria-label="自訂祝福內容" class="p-2.5 rounded-full text-white/25 hover:text-white/80 hover:bg-white/10 transition-all duration-300 active:scale-90">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </button>
+
+        <!-- 音效靜音開關 -->
+        <button id="muteBtn" aria-label="切換音效" class="p-2.5 rounded-full text-white/50 hover:text-white/90 bg-white/5 hover:bg-white/10 backdrop-blur-sm transition-all duration-300 active:scale-90">
+            <!-- 喇叭開啟圖示 -->
+            <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <!-- 喇叭靜音圖示 -->
+            <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-rose-400/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- 上方短句顯示區（第 1 至 9 下點亮時浮現） -->
+    <div id="messageContainer" class="w-full max-w-md px-6 min-h-[4.5rem] flex items-center justify-center text-center z-20 pointer-events-none">
+        <p id="stepMessage" class="font-serif-tc text-base sm:text-lg tracking-wide text-amber-100/95 leading-relaxed drop-shadow-[0_2px_10px_rgba(255,215,100,0.35)] opacity-0"></p>
+    </div>
+
+    <!-- 中央聖誕樹舞台區 -->
+    <main id="treeStage" class="relative flex-1 w-full max-w-md flex flex-col items-center justify-center px-4 z-20 cursor-pointer">
+        
+        <!-- 聖誕樹背後暖光光暈（第 10 下開啟暖光模式時亮起） -->
+        <div id="treeAmbientGlow" class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-amber-400/0 blur-3xl transition-all duration-1000 pointer-events-none"></div>
+
+        <!-- 簡約優雅 SVG 聖誕樹 -->
+        <svg id="christmasTree" viewBox="0 0 300 380" class="w-[72vw] max-w-[290px] h-auto max-h-[52dvh] overflow-visible transition-transform duration-300 active:scale-[0.98]">
+            <defs>
+                <!-- 樹身暗夜深綠漸層（未著燈狀態） -->
+                <linearGradient id="treeDarkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#0f241d" />
+                    <stop offset="100%" stop-color="#07130f" />
+                </linearGradient>
+
+                <!-- 樹身暖光模式漸層（第10下全亮狀態） -->
+                <linearGradient id="treeLitGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1c4738" />
+                    <stop offset="100%" stop-color="#0d261d" />
+                </linearGradient>
+
+                <!-- 樹幹漸層 -->
+                <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1a120e" />
+                    <stop offset="50%" stop-color="#2b1e17" />
+                    <stop offset="100%" stop-color="#140d0a" />
+                </linearGradient>
+
+                <!-- 星星金色漸層 -->
+                <linearGradient id="starGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff6cc" />
+                    <stop offset="50%" stop-color="#ffd54f" />
+                    <stop offset="100%" stop-color="#ff9800" />
+                </linearGradient>
+
+                <!-- 燈飾光暈濾鏡 -->
+                <filter id="glowFilter" x="-80%" y="-80%" width="260%" height="260%">
+                    <feGaussianBlur stdDeviation="4.5" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- 樹底柔和投影 -->
+            <ellipse cx="150" cy="356" rx="75" ry="10" fill="rgba(0,0,0,0.6)" />
+
+            <!-- 樹幹 -->
+            <rect x="134" y="315" width="32" height="40" rx="4" fill="url(#trunkGrad)" stroke="#2c221e" stroke-width="1" />
+
+            <!-- 聖誕樹三層優雅幾何樹冠（帶圓角與微光邊線） -->
+            <!-- 底層 -->
+            <path id="treeLayer3" d="M150 155 C150 155, 65 265, 52 295 C47 307, 56 318, 70 318 L230 318 C244 318, 253 307, 248 295 C235 265, 150 155, 150 155 Z"
+                  fill="url(#treeDarkGrad)" stroke="#1b3b30" stroke-width="1.5" class="transition-all duration-1000" />
+            <!-- 中層 -->
+            <path id="treeLayer2" d="M150 100 C150 100, 82 195, 72 222 C67 233, 76 243, 89 243 L211 243 C224 243, 233 233, 228 222 C218 195, 150 100, 150 100 Z"
+                  fill="url(#treeDarkGrad)" stroke="#204639" stroke-width="1.5" class="transition-all duration-1000" />
+            <!-- 頂層 -->
+            <path id="treeLayer1" d="M150 48 C150 48, 102 125, 94 148 C90 158, 98 167, 110 167 L190 167 C202 167, 210 158, 206 148 C198 125, 150 48, 150 48 Z"
+                  fill="url(#treeDarkGrad)" stroke="#265444" stroke-width="1.5" class="transition-all duration-1000" />
+
+            <!-- 優雅裝飾絲帶線條（極細微金線輪廓） -->
+            <path id="garlandLine" d="M116 142 Q152 162 186 146 M95 215 Q150 242 208 212 M72 288 Q150 322 230 285"
+                  fill="none" stroke="rgba(255, 225, 150, 0.08)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"
+                  class="transition-all duration-1000" />
+
+            <!-- 樹頂星星（初始為暗淡輪廓，第10下點亮金光） -->
+            <g id="treeTopStar" transform="translate(150, 36)">
+                <polygon id="starShape"
+                         points="0,-20 5.8,-6.5 20,-4.5 9.5,5.2 12.2,19.2 0,12.2 -12.2,19.2 -9.5,5.2 -20,-4.5 -5.8,-6.5"
+                         fill="#161822" stroke="#3a3f54" stroke-width="1.5" stroke-linejoin="round"
+                         class="transition-colors duration-700" />
+            </g>
+
+            <!-- 9 顆燈飾容器（由 JS 動態控制點亮順序與顏色） -->
+            <g id="ornamentsGroup"></g>
+        </svg>
+    </main>
+
+    <!-- 底部提示文字與進度指示區 -->
+    <footer id="bottomPrompt" class="w-full max-w-md px-6 pb-8 pt-2 flex flex-col items-center justify-center text-center z-20 pointer-events-none transition-all duration-700">
+        <p id="promptText" class="text-base sm:text-lg font-medium tracking-widest text-amber-100/90 animate-pulse-glow">
+            快啲禁坡聖誕樹 ✨
+        </p>
+        <div class="mt-2.5 flex items-center gap-2">
+            <!-- 進度條小圓點 -->
+            <div id="progressDots" class="flex items-center gap-1.5"></div>
+            <span id="progressCounter" class="text-xs font-mono text-white/40 ml-1">0 / 10</span>
+        </div>
+    </footer>
+
+    <!-- 第 10 下高潮：半透明毛玻璃最終祝福卡片（初始隱藏） -->
+    <div id="finalCardOverlay" class="fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end p-5 pb-7 pointer-events-none opacity-0 translate-y-8 transition-all duration-1000">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center pointer-events-auto relative overflow-hidden">
+            <!-- 卡片頂部微光裝飾線 -->
+            <div class="absolute top-0 inset-x-12 h-[1px] bg-gradient-to-r from-transparent via-amber-300/60 to-transparent"></div>
+
+            <h2 id="finalTitleDisplay" class="font-serif-tc text-xl sm:text-2xl font-bold text-amber-200 tracking-wider mb-3 drop-shadow-[0_0_12px_rgba(255,215,100,0.5)]">
+                Merry Christmas! 🎄✨
+            </h2>
+
+            <p id="finalMessageDisplay" class="font-serif-tc text-sm sm:text-base text-white/90 leading-relaxed whitespace-pre-line mb-4">
+                願這棵為你點亮的聖誕樹，照亮你來年的每一天。聖誕快樂，日日開心！
+            </p>
+
+            <p id="senderNameDisplay" class="text-xs sm:text-sm text-amber-200/75 font-medium tracking-widest text-right mb-5">
+                — 曹梓城
+            </p>
+
+            <!-- 互動按鈕列 -->
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <button id="moreFireworksBtn" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500/80 to-rose-500/80 hover:from-amber-400 hover:to-rose-400 text-white text-xs sm:text-sm font-medium tracking-wide shadow-lg shadow-amber-900/30 transition-all active:scale-95">
+                    再放多次煙花 🎆
+                </button>
+                <button id="resetTreeBtn" class="py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white/80 text-xs sm:text-sm font-medium transition-all active:scale-95">
+                    重新着燈
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂內容編輯器 Modal（預設隱藏，點擊左上角齒輪或網址帶 ?edit=1 開啟） -->
+    <div id="editorModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-[#11131f] border border-white/15 rounded-3xl w-full max-w-md max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal 標題 -->
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-amber-200">✨ 自訂專屬聖誕祝福</h3>
+                    <p class="text-xs text-white/50 mt-0.5">修改後可即時預覽，或產生專屬網址寫入 NFC</p>
+                </div>
+                <button id="closeEditorBtn" class="p-2 rounded-full text-white/50 hover:text-white hover:bg-white/10">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 表單內容區 -->
+            <div class="p-5 overflow-y-auto custom-scrollbar space-y-4 flex-1 text-sm">
+                <div>
+                    <label class="block text-xs text-amber-200/80 mb-1">第 1 至 9 下點燈短句（每行一句，共 9 句）</label>
+                    <textarea id="editMessagesInput" rows="7" class="w-full rounded-xl bg-white/5 border border-white/10 p-3 text-white/90 text-xs leading-relaxed focus:outline-none focus:border-amber-400/50"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-amber-200/80 mb-1">第 10 下大結局標題</label>
+                    <input id="editFinalTitleInput" type="text" class="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-white/90 text-xs focus:outline-none focus:border-amber-400/50" />
+                </div>
+
+                <div>
+                    <label class="block text-xs text-amber-200/80 mb-1">最終祝福卡片內容</label>
+                    <textarea id="editFinalMsgInput" rows="3" class="w-full rounded-xl bg-white/5 border border-white/10 p-3 text-white/90 text-xs leading-relaxed focus:outline-none focus:border-amber-400/50"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-amber-200/80 mb-1">送禮者署名</label>
+                    <input id="editSenderInput" type="text" class="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-white/90 text-xs focus:outline-none focus:border-amber-400/50" />
+                </div>
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="p-4 border-t border-white/10 bg-black/30 flex flex-col gap-2">
+                <div class="flex gap-2">
+                    <button id="applyPreviewBtn" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition-all">
+                        套用並預覽
+                    </button>
+                    <button id="copyShareLinkBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs font-bold shadow-lg transition-all">
+                        複製專屬 NFC 連結 🔗
+                    </button>
+                </div>
+                <p id="copyFeedback" class="text-center text-xs text-emerald-400 h-4"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 🎄 CONFIG 設定區：你可以直接喺呢度修改所有祝福語同署名！
+         * ============================================================================
+         */
+        const DEFAULT_CONFIG = {
+            // 第 1 至 10 下點擊時出現嘅短句（第 10 句會喺全樹亮燈瞬間顯示於上方）
+            messages: [
+                "第一盞燈：多謝你今年有出現過係我嘅生活入面 ✨",
+                "第二盞燈：希望你每日都有飽飯食、瞓得好 🎄",
+                "第三盞燈：唔開心嘅時候，記得仲有我喺度撐你 🌟",
+                "第四盞燈：願你今年所有嘅努力，下年都有好回報 🎁",
+                "第五盞燈：天氣涷哇着多件衫，唔好冷親哇 🧣",
+                "第六盞燈：希望以後多啲機會一齊出去玩！ 💫",
+                "第七盞燈：祝你財源滾滾，想買咩就買咩 🥂",
+                "第八盞燈：煩惱通通清零，好運即刻滿格 ❄️",
+                "第九盞燈：仲差最後一下，準備好迎接聖誕驚喜未？🕯️",
+                "第十盞燈：全樹點亮！願你擁有最閃耀嘅聖誕夜 🎆"
+            ],
+            // 第 10 下亮燈後，祝福卡片嘅大標題
+            finalTitle: "Merry Christmas! 🎄✨",
+            // 第 10 下亮燈後，祝福卡片入面嘅完整心意長文（可用 \n 換行）
+            finalMessage: "今年同你相處嘅moment全部都喺開心。\n希望呢碌聖誕樹，\n為你帶嚟滿滿嘅溫暖、好運同快樂。\n聖誕快樂，新一年繼續一齊創造更多美好回憶！",
+            // 卡片右下角署名
+            senderName: "—梓城"
+        };
+
+        // 複製一份可動態修改的設定物件
+        let CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+        /**
+         * ============================================================================
+         * 網址參數解析：支援透過 URL Hash/Query 讀取自訂祝福（方便寫入 NFC Tag）
+         * ============================================================================
+         */
+        function loadConfigFromURL() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const encodedData = urlParams.get('d');
+                if (encodedData) {
+                    // 解碼 Base64 UTF-8 字串
+                    const jsonStr = decodeURIComponent(escape(atob(encodedData)));
+                    const parsed = JSON.parse(jsonStr);
+                    if (parsed.messages && Array.isArray(parsed.messages)) {
+                        CONFIG.messages = parsed.messages;
+                    }
+                    if (parsed.finalTitle) CONFIG.finalTitle = parsed.finalTitle;
+                    if (parsed.finalMessage) CONFIG.finalMessage = parsed.finalMessage;
+                    if (parsed.senderName) CONFIG.senderName = parsed.senderName;
+                }
+            } catch (e) {
+                console.warn("讀取自訂網址參數失敗，將使用預設祝福內容:", e);
+            }
+        }
+
+        loadConfigFromURL();
+
+        /**
+         * ============================================================================
+         * 狀態與聖誕樹燈飾配置
+         * ============================================================================
+         */
+        const TOTAL_STEPS = 10;
+        let currentStep = 0;
+        let isCompleted = false;
+        let isMuted = false;
+
+        // 9 顆燈飾喺 SVG 聖誕樹上嘅精準座標同高級配色（暖黃、玫瑰紅、冰藍、香檳金、薄荷綠）
+        const ORNAMENTS_DATA = [
+            { x: 150, y: 95,  color: "#FFD166", glow: "rgba(255, 209, 102, 0.9)", r: 6.5 }, // 1. 暖黃（頂層中）
+            { x: 122, y: 142, color: "#FF6B8B", glow: "rgba(255, 107, 139, 0.9)", r: 7 },   // 2. 玫瑰紅（頂層左）
+            { x: 178, y: 146, color: "#72EFDD", glow: "rgba(114, 239, 221, 0.9)", r: 6.5 }, // 3. 冰藍（頂層右）
+            { x: 148, y: 185, color: "#F7E1A0", glow: "rgba(247, 225, 160, 0.9)", r: 7.5 }, // 4. 香檳金（中層中）
+            { x: 102, y: 218, color: "#6EE7B7", glow: "rgba(110, 231, 183, 0.9)", r: 7 },   // 5. 薄荷綠（中層左）
+            { x: 198, y: 222, color: "#FF6B8B", glow: "rgba(255, 107, 139, 0.9)", r: 7.5 }, // 6. 玫瑰紅（中層右）
+            { x: 128, y: 265, color: "#72EFDD", glow: "rgba(114, 239, 221, 0.9)", r: 7.5 }, // 7. 冰藍（底層中左）
+            { x: 176, y: 270, color: "#FFD166", glow: "rgba(255, 209, 102, 0.9)", r: 8 },   // 8. 暖黃（底層中右）
+            { x: 84,  y: 294, color: "#F7E1A0", glow: "rgba(247, 225, 160, 0.9)", r: 7.5 }  // 9. 香檳金（底層左下，同時補多一顆對稱點綴）
+        ];
+
+        // 額外一顆對稱小燈飾，喺第 9 下或第 10 下齊齊閃耀，令樹身更平衡
+        const BONUS_ORNAMENT = { x: 216, y: 292, color: "#6EE7B7", glow: "rgba(110, 231, 183, 0.9)", r: 7.5 };
+
+        /**
+         * ============================================================================
+         * 🎵 Web Audio API 八音盒 / 風鈴合成音效（無需外部音檔）
+         * ============================================================================
+         */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 播放清脆八音盒單音，音高隨點擊次數（step 1~10）逐步上升（大調五聲音階）
+        function playChimeSound(step) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                // C大調五聲音階頻率 (C5 到 A6)，越按越高音，充滿希望感
+                const scaleFreqs = [
+                    523.25, // 1: C5
+                    587.33, // 2: D5
+                    659.25, // 3: E5
+                    783.99, // 4: G5
+                    880.00, // 5: A5
+                    1046.50,// 6: C6
+                    1174.66,// 7: D6
+                    1318.51,// 8: E6
+                    1567.98,// 9: G6
+                    1760.00 // 10: A6
+                ];
+
+                const freq = scaleFreqs[Math.min(step - 1, scaleFreqs.length - 1)] || 523.25;
+                const now = audioCtx.currentTime;
+
+                // 主音振盪器（正弦波，模擬八音盒清澈音色）
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // 泛音振盪器（增加金屬風鈴質感）
+                const overtone = audioCtx.createOscillator();
+                const overtoneGain = audioCtx.createGain();
+                overtone.type = 'triangle';
+                overtone.frequency.setValueAtTime(freq * 2, now);
+
+                // 音量包絡（快速起音，柔和長尾音）
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+                overtoneGain.gain.setValueAtTime(0.001, now);
+                overtoneGain.gain.linearRampToValueAtTime(0.04, now + 0.015);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                overtone.connect(overtoneGain);
+                overtoneGain.connect(audioCtx.destination);
+
+                osc.start(now);
+                overtone.start(now);
+                osc.stop(now + 1.45);
+                overtone.stop(now + 0.55);
+
+                // 如果係第 10 下大結局，額外加一個和弦琶音！
+                if (step === 10) {
+                    const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                    chord.forEach((cFreq, idx) => {
+                        const cOsc = audioCtx.createOscillator();
+                        const cGain = audioCtx.createGain();
+                        cOsc.type = 'sine';
+                        cOsc.frequency.setValueAtTime(cFreq, now + idx * 0.08);
+
+                        cGain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                        cGain.gain.linearRampToValueAtTime(0.12, now + idx * 0.08 + 0.03);
+                        cGain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 2.0);
+
+                        cOsc.connect(cGain);
+                        cGain.connect(audioCtx.destination);
+                        cOsc.start(now + idx * 0.08);
+                        cOsc.stop(now + idx * 0.08 + 2.1);
+                    });
+                }
+            } catch (e) {
+                console.warn("音效播放異常:", e);
+            }
+        }
+
+        // 播放煙花綻放低音悶響
+        function playFireworkPop() {
+            if (isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(140 + Math.random() * 60, now);
+                osc.frequency.exponentialRampToValueAtTime(35, now + 0.35);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            } catch (e) {}
+        }
+
+        /**
+         * ============================================================================
+         * 🎆 Canvas 粒子與煙花引擎
+         * ============================================================================
+         */
+        const canvas = document.getElementById('fxCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        let stardustParticles = [];
+        let fireworkRockets = [];
+        let fireworkSparks = [];
+        let autoFireworkTimer = null;
+
+        // 點擊位置散發細微星塵
+        function spawnStardust(x, y, count = 18) {
+            const colors = ['#FFD166', '#FFF3B0', '#FF8FA3', '#80FFDB', '#FFFFFF'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.8 + Math.random() * 3.2;
+                stardustParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.5,
+                    size: 1.2 + Math.random() * 2.2,
+                    alpha: 1,
+                    decay: 0.018 + Math.random() * 0.02,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        // 發射一枚煙花火箭（targetX, targetY 為爆開位置）
+        function launchFirework(targetX, targetY) {
+            const startX = targetX + (Math.random() - 0.5) * 60;
+            const startY = height;
+            const palettes = [
+                ['#FFD166', '#FFF3B0', '#FFA500'], // 香檳金
+                ['#FF5D8F', '#FF9EBB', '#FFE5EC'], // 玫瑰粉
+                ['#64DFDF', '#80FFDB', '#E0FBFC'], // 冰晶藍綠
+                ['#C77DFF', '#E0AAFF', '#FFF0F3'], // 夢幻紫
+                ['#FFD166', '#FF5D8F', '#80FFDB']  // 聖誕三色
+            ];
+            const palette = palettes[Math.floor(Math.random() * palettes.length)];
+
+            fireworkRockets.push({
+                x: startX,
+                y: startY,
+                targetX,
+                targetY,
+                speed: 9 + Math.random() * 4,
+                palette,
+                trail: []
+            });
+        }
+
+        // 煙花爆開產生絢麗火花粒子
+        function explodeFirework(x, y, palette) {
+            playFireworkPop();
+            const sparkCount = 65 + Math.floor(Math.random() * 35);
+            for (let i = 0; i < sparkCount; i++) {
+                const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.15;
+                const speed = 1.5 + Math.random() * 5.8;
+                fireworkSparks.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    gravity: 0.065,
+                    friction: 0.965,
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.012,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    size: 1.6 + Math.random() * 1.8,
+                    trail: []
+                });
+            }
+        }
+
+        // 啟動背景自動煙花秀
+        function startFireworkShow() {
+            // 立即連放 3 發慶祝
+            launchFirework(width * 0.3, height * 0.24);
+            setTimeout(() => launchFirework(width * 0.72, height * 0.2), 300);
+            setTimeout(() => launchFirework(width * 0.5, height * 0.16), 650);
+
+            if (autoFireworkTimer) clearInterval(autoFireworkTimer);
+            autoFireworkTimer = setInterval(() => {
+                if (!isCompleted) return;
+                const rx = width * (0.15 + Math.random() * 0.7);
+                const ry = height * (0.12 + Math.random() * 0.32);
+                launchFirework(rx, ry);
+            }, 1350);
+        }
+
+        // 主動畫迴圈
+        function animateCanvas() {
+            // 使用半透明黑色覆蓋產生柔和尾跡效果（注意：為保持純黑底色，使用 destination-out 清除透明度）
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.globalCompositeOperation = 'lighter';
+
+            // 1. 更新並繪製點擊星塵
+            for (let i = stardustParticles.length - 1; i >= 0; i--) {
+                const p = stardustParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.03; // 微重力
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    stardustParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 2. 更新並繪製煙花火箭
+            for (let i = fireworkRockets.length - 1; i >= 0; i--) {
+                const r = fireworkRockets[i];
+                const dx = r.targetX - r.x;
+                const dy = r.targetY - r.y;
+                const dist = Math.hypot(dx, dy);
+
+                r.trail.push({ x: r.x, y: r.y });
+                if (r.trail.length > 6) r.trail.shift();
+
+                if (dist < r.speed + 4) {
+                    explodeFirework(r.targetX, r.targetY, r.palette);
+                    fireworkRockets.splice(i, 1);
+                    continue;
+                }
+
+                r.x += (dx / dist) * r.speed;
+                r.y += (dy / dist) * r.speed;
+
+                // 畫火箭尾跡
+                ctx.save();
+                ctx.strokeStyle = r.palette[0];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                if (r.trail.length > 0) {
+                    ctx.moveTo(r.trail[0].x, r.trail[0].y);
+                    r.trail.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. 更新並繪製煙花火花
+            for (let i = fireworkSparks.length - 1; i >= 0; i--) {
+                const s = fireworkSparks[i];
+                s.trail.push({ x: s.x, y: s.y });
+                if (s.trail.length > 5) s.trail.shift();
+
+                s.vx *= s.friction;
+                s.vy *= s.friction;
+                s.vy += s.gravity;
+                s.x += s.vx;
+                s.y += s.vy;
+                s.alpha -= s.decay;
+
+                if (s.alpha <= 0) {
+                    fireworkSparks.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = s.alpha;
+                ctx.strokeStyle = s.color;
+                ctx.lineWidth = s.size;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                if (s.trail.length > 0) {
+                    ctx.moveTo(s.trail[0].x, s.trail[0].y);
+                    s.trail.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                } else {
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(s.x + 0.1, s.y + 0.1);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        /**
+         * ============================================================================
+         * 🎄 SVG 聖誕樹燈飾初始化與互動邏輯
+         * ============================================================================
+         */
+        const ornamentsGroup = document.getElementById('ornamentsGroup');
+        const progressDots = document.getElementById('progressDots');
+        const progressCounter = document.getElementById('progressCounter');
+        const stepMessageEl = document.getElementById('stepMessage');
+        const promptTextEl = document.getElementById('promptText');
+        const bottomPromptEl = document.getElementById('bottomPrompt');
+        const finalCardOverlay = document.getElementById('finalCardOverlay');
+
+        // 初始化進度小圓點 (10個)
+        function initProgressDots() {
+            progressDots.innerHTML = '';
+            for (let i = 0; i < TOTAL_STEPS; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-white/15 transition-all duration-300';
+                dot.id = `dot-${i}`;
+                progressDots.appendChild(dot);
+            }
+        }
+
+        // 建立 SVG 燈飾元素（初始隱藏/暗淡狀態）
+        function initOrnaments() {
+            ornamentsGroup.innerHTML = '';
+            const allOrnaments = [...ORNAMENTS_DATA, BONUS_ORNAMENT];
+
+            allOrnaments.forEach((item, index) => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('id', `ornament-${index}`);
+                g.style.opacity = '0';
+
+                // 外圍柔和光暈圈
+                const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                halo.setAttribute('cx', item.x);
+                halo.setAttribute('cy', item.y);
+                halo.setAttribute('r', item.r * 2.3);
+                halo.setAttribute('fill', item.glow);
+                halo.setAttribute('opacity', '0.35');
+                halo.setAttribute('filter', 'url(#glowFilter)');
+
+                // 燈泡本體
+                const bulb = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                bulb.setAttribute('cx', item.x);
+                bulb.setAttribute('cy', item.y);
+                bulb.setAttribute('r', item.r);
+                bulb.setAttribute('fill', item.color);
+                bulb.setAttribute('filter', 'url(#glowFilter)');
+
+                // 燈泡高光小白點
+                const shine = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                shine.setAttribute('cx', item.x - item.r * 0.3);
+                shine.setAttribute('cy', item.y - item.r * 0.3);
+                shine.setAttribute('r', item.r * 0.28);
+                shine.setAttribute('fill', '#ffffff');
+                shine.setAttribute('opacity', '0.85');
+
+                g.appendChild(halo);
+                g.appendChild(bulb);
+                g.appendChild(shine);
+                ornamentsGroup.appendChild(g);
+            });
+        }
+
+        // 顯示上方飄浮短句
+        function showStepMessage(text) {
+            stepMessageEl.classList.remove('message-appear');
+            // 觸發重繪以重新播放動畫
+            void stepMessageEl.offsetWidth;
+            stepMessageEl.textContent = text;
+            stepMessageEl.classList.add('message-appear');
+        }
+
+        // 點亮指定編號的燈飾
+        function lightUpOrnament(index) {
+            const el = document.getElementById(`ornament-${index}`);
+            if (el) {
+                el.style.opacity = '1';
+                el.classList.add('ornament-lit');
+            }
+            // 如果是第 9 顆（index 8），順便點亮對稱第 10 顆小燈（index 9）令樹身對稱
+            if (index === 8) {
+                const bonusEl = document.getElementById('ornament-9');
+                if (bonusEl) {
+                    bonusEl.style.opacity = '1';
+                    bonusEl.classList.add('ornament-lit');
+                }
+            }
+        }
+
+        // 觸發第 10 下大結局（全樹著燈 + 星星點亮 + 煙花 + 祝福卡片）
+        function triggerGrandFinale() {
+            isCompleted = true;
+
+            // 1. 樹頂大星星點亮金光
+            const starShape = document.getElementById('starShape');
+            const treeTopStar = document.getElementById('treeTopStar');
+            starShape.setAttribute('fill', 'url(#starGoldGrad)');
+            starShape.setAttribute('stroke', '#FFF8DC');
+            treeTopStar.classList.add('star-lit');
+
+            // 2. 樹身開啟暖光模式
+            ['treeLayer1', 'treeLayer2', 'treeLayer3'].forEach(id => {
+                const layer = document.getElementById(id);
+                layer.setAttribute('fill', 'url(#treeLitGrad)');
+                layer.setAttribute('stroke', '#3b7a64');
+            });
+            document.getElementById('garlandLine').setAttribute('stroke', 'rgba(255, 225, 130, 0.45)');
+            document.getElementById('treeAmbientGlow').classList.replace('bg-amber-400/0', 'bg-amber-400/20');
+
+            // 3. 更新底部提示文字為 Merry Christmas! 並淡出進度條
+            promptTextEl.textContent = "Merry Christmas! 🎄✨";
+            setTimeout(() => {
+                bottomPromptEl.style.opacity = '0';
+            }, 900);
+
+            // 4. 填入祝福卡片內容並滑出顯示
+            document.getElementById('finalTitleDisplay').textContent = CONFIG.finalTitle;
+            document.getElementById('finalMessageDisplay').textContent = CONFIG.finalMessage;
+            document.getElementById('senderNameDisplay').textContent = CONFIG.senderName;
+
+            setTimeout(() => {
+                finalCardOverlay.classList.remove('opacity-0', 'translate-y-8', 'pointer-events-none');
+            }, 650);
+
+            // 5. 啟動全屏絢麗煙花秀
+            startFireworkShow();
+        }
+
+        // 處理用戶點擊/觸控屏幕事件
+        function handleScreenTap(clientX, clientY) {
+            // 散發點擊位置星塵
+            spawnStardust(clientX, clientY, isCompleted ? 12 : 22);
+
+            // 如果已經完成 10 下，點擊屏幕任意處可額外手動放煙花！
+            if (isCompleted) {
+                launchFirework(clientX, Math.min(clientY, height * 0.55));
+                return;
+            }
+
+            if (currentStep < TOTAL_STEPS) {
+                currentStep++;
+                playChimeSound(currentStep);
+
+                // 更新進度圓點與文字
+                const dot = document.getElementById(`dot-${currentStep - 1}`);
+                if (dot) {
+                    dot.classList.remove('bg-white/15');
+                    dot.classList.add('bg-amber-300', 'scale-125', 'shadow-[0_0_8px_#ffd166]');
+                }
+                progressCounter.textContent = `${currentStep} / ${TOTAL_STEPS}`;
+
+                // 顯示對應短句
+                const msg = CONFIG.messages[currentStep - 1] || `第 ${currentStep} 盞燈已點亮 ✨`;
+                showStepMessage(msg);
+
+                // 第 1 至 9 下點亮樹上燈飾；第 10 下觸發全樹著燈與煙花
+                if (currentStep <= 9) {
+                    lightUpOrnament(currentStep - 1);
+                } else if (currentStep === 10) {
+                    triggerGrandFinale();
+                }
+            }
+        }
+
+        // 重置聖誕樹回到初始未著燈狀態
+        function resetTree() {
+            currentStep = 0;
+            isCompleted = false;
+            if (autoFireworkTimer) clearInterval(autoFireworkTimer);
+
+            // 隱藏祝福卡片
+            finalCardOverlay.classList.add('opacity-0', 'translate-y-8', 'pointer-events-none');
+
+            // 恢復底部提示
+            bottomPromptEl.style.opacity = '1';
+            promptTextEl.textContent = "輕觸屏幕點亮聖誕樹 ✨";
+            progressCounter.textContent = `0 / ${TOTAL_STEPS}`;
+            initProgressDots();
+
+            // 清除上方短句
+            stepMessageEl.classList.remove('message-appear');
+            stepMessageEl.style.opacity = '0';
+            stepMessageEl.textContent = '';
+
+            // 恢復樹身暗夜狀態
+            ['treeLayer1', 'treeLayer2', 'treeLayer3'].forEach(id => {
+                const layer = document.getElementById(id);
+                layer.setAttribute('fill', 'url(#treeDarkGrad)');
+                layer.setAttribute('stroke', '#1b3b30');
+            });
+            document.getElementById('garlandLine').setAttribute('stroke', 'rgba(255, 225, 150, 0.08)');
+            document.getElementById('treeAmbientGlow').classList.replace('bg-amber-400/20', 'bg-amber-400/0');
+
+            // 恢復樹頂星星
+            const starShape = document.getElementById('starShape');
+            const treeTopStar = document.getElementById('treeTopStar');
+            starShape.setAttribute('fill', '#161822');
+            starShape.setAttribute('stroke', '#3a3f54');
+            treeTopStar.classList.remove('star-lit');
+
+            // 重置所有燈飾
+            initOrnaments();
+        }
+
+        /**
+         * ============================================================================
+         * 觸控與點擊事件綁定（防止雙擊縮放與重複觸發）
+         * ============================================================================
+         */
+        let lastTouchTime = 0;
+
+        document.body.addEventListener('touchstart', (e) => {
+            // 如果點擊在按鈕、卡片或編輯器內，交由該元素處理
+            if (e.target.closest('button') || e.target.closest('#editorModal') || e.target.closest('.glass-card')) {
+                return;
+            }
+            lastTouchTime = Date.now();
+            const touch = e.touches[0];
+            handleScreenTap(touch.clientX, touch.clientY);
+        }, { passive: true });
+
+        document.body.addEventListener('click', (e) => {
+            // 避免手機端 touchstart 後再觸發一次 click
+            if (Date.now() - lastTouchTime < 400) return;
+            if (e.target.closest('button') || e.target.closest('#editorModal') || e.target.closest('.glass-card')) {
+                return;
+            }
+            handleScreenTap(e.clientX, e.clientY);
+        });
+
+        // 防止雙擊縮放
+        document.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        // 靜音切換按鈕
+        const muteBtn = document.getElementById('muteBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+
+        muteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isMuted = !isMuted;
+            soundOnIcon.classList.toggle('hidden', isMuted);
+            soundOffIcon.classList.toggle('hidden', !isMuted);
+        });
+
+        // 「再放一次煙花」按鈕
+        document.getElementById('moreFireworksBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            launchFirework(width * 0.25, height * 0.25);
+            setTimeout(() => launchFirework(width * 0.75, height * 0.22), 200);
+            setTimeout(() => launchFirework(width * 0.5, height * 0.15), 400);
+        });
+
+        // 「重新點燈」按鈕
+        document.getElementById('resetTreeBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetTree();
+        });
+
+        /**
+         * ============================================================================
+         * 🛠️ 自訂祝福編輯器功能（方便送禮者直接在手機修改並產生 NFC 連結）
+         * ============================================================================
+         */
+        const editorModal = document.getElementById('editorModal');
+        const editMessagesInput = document.getElementById('editMessagesInput');
+        const editFinalTitleInput = document.getElementById('editFinalTitleInput');
+        const editFinalMsgInput = document.getElementById('editFinalMsgInput');
+        const editSenderInput = document.getElementById('editSenderInput');
+        const copyFeedback = document.getElementById('copyFeedback');
+
+        function openEditor() {
+            // 填入目前前 9 句短句
+            editMessagesInput.value = CONFIG.messages.slice(0, 9).join('\n');
+            editFinalTitleInput.value = CONFIG.finalTitle;
+            editFinalMsgInput.value = CONFIG.finalMessage;
+            editSenderInput.value = CONFIG.senderName;
+            copyFeedback.textContent = '';
+            editorModal.classList.remove('hidden');
+            editorModal.classList.add('flex');
+        }
+
+        function closeEditor() {
+            editorModal.classList.add('hidden');
+            editorModal.classList.remove('flex');
+        }
+
+        function readFormToConfig() {
+            const lines = editMessagesInput.value
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            // 確保至少有 9 句，不足則用預設補齊
+            const newMessages = [];
+            for (let i = 0; i < 9; i++) {
+                newMessages.push(lines[i] || DEFAULT_CONFIG.messages[i]);
+            }
+            // 第 10 句保留或使用預設
+            newMessages.push(CONFIG.messages[9] || DEFAULT_CONFIG.messages[9]);
+
+            CONFIG.messages = newMessages;
+            CONFIG.finalTitle = editFinalTitleInput.value.trim() || DEFAULT_CONFIG.finalTitle;
+            CONFIG.finalMessage = editFinalMsgInput.value.trim() || DEFAULT_CONFIG.finalMessage;
+            CONFIG.senderName = editSenderInput.value.trim() || DEFAULT_CONFIG.senderName;
+        }
+
+        document.getElementById('editBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditor();
+        });
+
+        document.getElementById('closeEditorBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeEditor();
+        });
+
+        document.getElementById('applyPreviewBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            readFormToConfig();
+            closeEditor();
+            resetTree();
+        });
+
+        document.getElementById('copyShareLinkBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            readFormToConfig();
+
+            // 將自訂設定編碼至 URL 參數 ?d=...
+            const jsonStr = JSON.stringify(CONFIG);
+            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+            const baseUrl = window.location.origin + window.location.pathname;
+            const shareUrl = `${baseUrl}?d=${encoded}`;
+
+            // 更新目前網址列（不重新整理頁面）
+            window.history.replaceState(null, '', `?d=${encoded}`);
+
+            // 使用兼容 iFrame 與手機的複製方法
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                copyFeedback.textContent = '✅ 已複製專屬連結！可直接寫入 NFC Tag';
+            } catch (err) {
+                copyFeedback.textContent = '⚠️ 請手動複製瀏覽器網址列連結';
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // 啟動初始化
+        window.onload = function() {
+            initProgressDots();
+            initOrnaments();
+            animateCanvas();
+
+            // 如果網址帶有 ?edit=1，自動彈出編輯視窗
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('edit') === '1') {
+                openEditor();
+            }
+        };
+    </script>
+</body>
+</html>
